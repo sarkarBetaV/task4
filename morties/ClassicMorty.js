@@ -13,23 +13,28 @@ class ClassicMorty extends BaseMorty {
         return hmac;
     }
 
-    getBoxesToKeep(rickChoice, numBoxes, randomValue, prizeBox) {
-        // Classic Morty never removes the portal gun
-        const allBoxes = Array.from({length: numBoxes}, (_, i) => i);
-        
-        if (rickChoice === prizeBox) {
-            // Rick's initial guess is CORRECT
-            // Use the random value to decide which other box to keep
-            const emptyBoxes = allBoxes.filter(box => box !== prizeBox);
-            const boxToKeep = emptyBoxes[randomValue % emptyBoxes.length];
-            return [rickChoice, boxToKeep]; // Keep Rick's box + one random empty box
-        } else {
-            // Rick's initial guess is WRONG
-            // Ignore the random value, always keep the prize box
-            return [rickChoice, prizeBox]; // Keep Rick's box + prize box
-        }
+getBoxesToKeep(rickChoice, numBoxes, randomValue, prizeBox) {
+    const allBoxes = Array.from({length: numBoxes}, (_, i) => i);
+    
+    // Determine which box to REMOVE (not which to keep)
+    let boxesToRemove = [];
+    
+    if (rickChoice === prizeBox) {
+        // Rick correct - remove one random empty box
+        const emptyBoxes = allBoxes.filter(box => box !== prizeBox);
+        const boxToRemove = emptyBoxes[randomValue % emptyBoxes.length];
+        boxesToRemove = [boxToRemove];
+    } else {
+        // Rick wrong - remove one random empty box (but not prize)
+        const emptyBoxes = allBoxes.filter(box => box !== prizeBox && box !== rickChoice);
+        const boxToRemove = emptyBoxes[randomValue % emptyBoxes.length];
+        boxesToRemove = [boxToRemove];
     }
-
+    
+    // Boxes to keep are all boxes except the removed one
+    const boxesToKeep = allBoxes.filter(box => !boxesToRemove.includes(box));
+    return boxesToKeep.sort((a, b) => a - b);
+}
     getTheoreticalProbability(rickSwitched, numBoxes) {
         // Classic Monty Hall probabilities
         if (rickSwitched) {
